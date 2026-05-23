@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hospitality Dialogue Lab | 餐旅英文互動對話</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg2: #101c33;
+      --card: rgba(14, 22, 42, 0.76);
+      --card-2: rgba(10, 16, 32, 0.88);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #eef3ff;
+      --muted: #adc0e4;
+      --accent: #79f0c2;
+      --accent2: #ffbc73;
+      --accent3: #7ea8ff;
+      --danger: #ff6e87;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(121, 240, 194, 0.16), transparent 26%),
+        radial-gradient(circle at 85% 10%, rgba(126, 168, 255, 0.18), transparent 24%),
+        radial-gradient(circle at 75% 85%, rgba(255, 188, 115, 0.16), transparent 24%),
+        linear-gradient(135deg, var(--bg), var(--bg2));
+      font-family: "Aptos", "Segoe UI", "Trebuchet MS", sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      mask-image: radial-gradient(circle at center, black, transparent 90%);
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--accent);
+      font-size: 0.78rem;
+      margin: 0 0 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 4vw, 4.2rem);
+      line-height: 0.96;
+      letter-spacing: 0.01em;
+    }
+
+    h1 span { color: var(--accent2); }
+
+    .subtitle {
+      margin: 12px 0 0;
+      max-width: 72ch;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      border-radius: 999px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .badge strong { color: var(--accent); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+      gap: 18px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .panel, .sidebar {
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 18px 18px 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+    }
+
+    .panel-head .kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .panel-body {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .scenario-btn {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 14px 12px;
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      min-height: 88px;
+    }
+
+    .scenario-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(121,240,194,0.42);
+    }
+
+    .scenario-btn.active {
+      background: linear-gradient(180deg, rgba(121,240,194,0.16), rgba(126,168,255,0.10));
+      border-color: rgba(121,240,194,0.55);
+    }
+
+    .scenario-btn .title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .scenario-btn .desc {
+      display: block;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .dialogue-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+      gap: 16px;
+    }
+
+    .chat {
+      border-radius: 22px;
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 14px;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-log {
+      flex: 1;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      overflow: auto;
+      max-height: 430px;
+      padding-right: 6px;
+    }
+
+    .bubble {
+      max-width: 92%;
+      padding: 12px 14px;
+      border-radius: 18px;
+      line-height: 1.55;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .bubble.system {
+      max-width: none;
+      background: rgba(126,168,255,0.08);
+      border-color: rgba(126,168,255,0.18);
+      color: #dbe6ff;
+      font-size: 0.95rem;
+    }
+
+    .bubble.user {
+      margin-left: auto;
+      background: linear-gradient(180deg, rgba(121,240,194,0.20), rgba(121,240,194,0.08));
+      border-color: rgba(121,240,194,0.35);
+    }
+
+    .bubble.ai {
+      background: rgba(255,255,255,0.06);
+    }
+
+    .bubble .role {
+      display: block;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+      margin-bottom: 6px;
+    }
+
+    .choice-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      text-align: left;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-1px);
+      border-color: rgba(121,240,194,0.40);
+    }
+
+    .choice.correct {
+      border-color: rgba(121,240,194,0.55);
+      background: rgba(121,240,194,0.12);
+    }
+
+    .choice.wrong {
+      border-color: rgba(255,110,135,0.55);
+      background: rgba(255,110,135,0.10);
+    }
+
+    .mini {
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .metric .label {
+      display: block;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.72rem;
+      margin-bottom: 6px;
+    }
+
+    .metric .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .wordbank, .tips, .activity {
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 14px;
+    }
+
+    .wordbank h3, .tips h3, .activity h3 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: rgba(126,168,255,0.12);
+      border: 1px solid rgba(126,168,255,0.20);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .tips ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toolbar button,
+    .sidebar button {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toolbar button:hover,
+    .sidebar button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(121,240,194,0.4);
+    }
+
+    .primary {
+      background: linear-gradient(180deg, rgba(121,240,194,0.22), rgba(121,240,194,0.12)) !important;
+      border-color: rgba(121,240,194,0.42) !important;
+    }
+
+    .danger {
+      background: linear-gradient(180deg, rgba(255,110,135,0.24), rgba(255,110,135,0.12)) !important;
+      border-color: rgba(255,110,135,0.42) !important;
+    }
+
+    .sidebar {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .status {
+      min-height: 54px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05);
+      padding: 12px 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: inherit;
+      transition: width 0.25s ease;
+    }
+
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .scenario-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .scenario-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .typewriter {
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .scenario-grid, .dialogue-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .chat {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        padding: 14px;
+      }
+
+      .panel-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Hospitality English Interactive Lab</p>
+        <h1>餐旅英文 <span>對話互動網頁</span></h1>
+        <p class="subtitle">
+          這個網頁用「情境對話 + 選答互動 + 即時回饋」練習餐廳、飯店與服務業常見英文。
+          適合通識英語、PVQC 實作、或 TOEIC 情境口說暖身。
+        </p>
+      </div>
+      <div class="hero-badges">
+        <div class="badge">Focus: <strong>Service English</strong></div>
+        <div class="badge">Mode: <strong>Branching dialogue</strong></div>
+        <div class="badge">Goal: <strong>communication confidence</strong></div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Interactive Dialogue</div>
+            <strong id="activeSceneLabel">Hotel Check-in</strong>
+          </div>
+          <div class="toolbar">
+            <button class="primary" id="restartBtn">Restart Scene</button>
+            <button id="nextBtn">Next Scene</button>
+            <button id="hintBtn">Show Hint</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="scenario-grid" id="scenarioGrid"></div>
+
+          <div class="dialogue-shell">
+            <div class="chat">
+              <div class="dialog-header">
+                <div>
+                  <p class="scenario-title" id="sceneTitle">Hotel Check-in</p>
+                  <p class="scenario-note" id="sceneIntro">Practice greeting a guest, confirming a reservation, and handling a simple request politely.</p>
+                </div>
+                <div class="badge">Score: <strong id="scoreText">0</strong></div>
+              </div>
+
+              <div class="progress" aria-label="Progress bar"><span id="progressBar"></span></div>
+
+              <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+              <div class="choice-row" id="choiceRow"></div>
+            </div>
+
+            <div class="mini">
+              <div class="metric-grid">
+                <div class="metric"><span class="label">Correct</span><span class="value" id="correctCount">0</span></div>
+                <div class="metric"><span class="label">Attempts</span><span class="value" id="attemptCount">0</span></div>
+                <div class="metric"><span class="label">Stars</span><span class="value" id="starCount">0</span></div>
+                <div class="metric"><span class="label">Scene</span><span class="value" id="sceneCount">1/4</span></div>
+              </div>
+
+              <div class="wordbank">
+                <h3>Useful phrases</h3>
+                <div class="chips" id="phraseChips"></div>
+              </div>
+
+              <div class="tips">
+                <h3>Teaching tips</h3>
+                <ul>
+                  <li>先讓學生自己選答，再一起讀出正確句子。</li>
+                  <li>可先做 pair work，再讓全班投影一起操作。</li>
+                  <li>每個場景都加入了服務業常見禮貌語氣。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="activity">
+            <h3>Speaking task</h3>
+            <p class="scenario-note" id="taskText">Use the scene to role-play with a partner. One student is the staff member, the other is the guest or customer.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="status typewriter" id="statusBox">Choose a reply to continue the dialogue.</div>
+        <div>
+          <p class="scenario-note">Current target vocabulary</p>
+          <div class="chips" id="vocabChips"></div>
+        </div>
+        <div>
+          <p class="scenario-note">Try these sentence starters</p>
+          <div class="chips" id="starterChips"></div>
+        </div>
+        <div class="footer-note">
+          內容以餐旅服務英語設計，可直接用於課堂投影、分組口說、或作為課前暖身活動。
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const scenes = [
+        {
+          id: "hotel",
+          title: "Hotel Check-in",
+          intro: "Practice greeting a guest, confirming a reservation, and handling a simple request politely.",
+          task: "Role-play: front desk clerk and guest. Practice checking in, asking for ID, and offering help.",
+          phrases: ["May I help you?", "I have a reservation.", "Could you spell your name?", "Your room is on the 8th floor."],
+          vocab: ["reservation", "front desk", "check in", "ID card", "room key", "elevator"],
+          starters: ["Good evening, welcome to...", "Do you have a reservation?", "Could you please...", "Here is your room key."],
+          steps: [
+            {
+              speaker: "Staff",
+              text: "Good evening. Welcome to Grand Harbor Hotel. How may I help you?",
+              choices: [
+                { text: "I want breakfast now.", next: 99, correct: false, feedback: "Too direct. At check-in, greet first and mention your reservation." },
+                { text: "I have a reservation under Chen.", next: 1, correct: true, feedback: "Good. This is a natural guest reply." },
+                { text: "Where is the elevator?", next: 99, correct: false, feedback: "That question comes later. First check in." }
+              ]
+            },
+            {
+              speaker: "Staff",
+              text: "Certainly. Could you please show me your ID card?",
+              choices: [
+                { text: "Sure. Here it is.", next: 2, correct: true, feedback: "Polite and natural." },
+                { text: "No, I don't like it.", next: 99, correct: false, feedback: "Not appropriate in this context." },
+                { text: "I am hungry.", next: 99, correct: false, feedback: "The staff asked for ID." }
+              ]
+            },
+            {
+              speaker: "Staff",
+              text: "Thank you. Your room is ready. Would you like a wake-up call tomorrow morning?",
+              choices: [
+                { text: "Yes, please. At 7:00 a.m.", next: 3, correct: true, feedback: "Excellent. A clear request and time." },
+                { text: "No, I am a student.", next: 99, correct: false, feedback: "This does not answer the question." },
+                { text: "How much is the soup?", next: 99, correct: false, feedback: "Different topic." }
+              ]
+            },
+            {
+              speaker: "Staff",
+              text: "Perfect. Here is your room key. The elevator is on your left. Enjoy your stay!",
+              choices: [
+                { text: "Thank you very much.", next: 4, correct: true, feedback: "Polite closing." },
+                { text: "I don't know.", next: 99, correct: false, feedback: "A simple thank you is better here." },
+                { text: "Please clean my room now.", next: 99, correct: false, feedback: "This is a new request, not a closing line." }
+              ]
+            }
+          ]
+        },
+        {
+          id: "restaurant",
+          title: "Restaurant Ordering",
+          intro: "Practice ordering food, asking about ingredients, and making polite requests.",
+          task: "Role-play: waiter and customer. Focus on polite ordering and asking for recommendations.",
+          phrases: ["I'd like to order...", "What do you recommend?", "Could I have the bill?", "No onions, please."],
+          vocab: ["menu", "recommend", "order", "bill", "allergic", "side dish"],
+          starters: ["I'd like...", "Could I have...", "What do you recommend?", "Do you have any vegetarian options?"],
+          steps: [
+            {
+              speaker: "Waiter",
+              text: "Hello. Are you ready to order?",
+              choices: [
+                { text: "Yes. I'd like the chicken pasta, please.", next: 1, correct: true, feedback: "Great ordering sentence." },
+                { text: "I am sleeping.", next: 99, correct: false, feedback: "Not related to ordering." },
+                { text: "The chair is comfortable.", next: 99, correct: false, feedback: "Different topic." }
+              ]
+            },
+            {
+              speaker: "Waiter",
+              text: "Of course. Would you like a drink with that?",
+              choices: [
+                { text: "Yes, a glass of water, please.", next: 2, correct: true, feedback: "Natural and polite." },
+                { text: "No, because I am tall.", next: 99, correct: false, feedback: "Not a useful answer." },
+                { text: "My name is Kevin.", next: 99, correct: false, feedback: "Irrelevant." }
+              ]
+            },
+            {
+              speaker: "Waiter",
+              text: "Would you like any side dishes?",
+              choices: [
+                { text: "Yes, French fries please.", next: 3, correct: true, feedback: "Good food vocabulary." },
+                { text: "No, I am a side dish.", next: 99, correct: false, feedback: "Not appropriate." },
+                { text: "Please call my boss.", next: 99, correct: false, feedback: "Not part of restaurant ordering." }
+              ]
+            },
+            {
+              speaker: "Waiter",
+              text: "Certainly. Your order will be ready soon.",
+              choices: [
+                { text: "Thank you.", next: 4, correct: true, feedback: "Nice closing." },
+                { text: "I don't know the menu.", next: 99, correct: false, feedback: "Use a positive closing." },
+                { text: "Can I check in now?", next: 99, correct: false, feedback: "Different service context." }
+              ]
+            }
+          ]
+        },
+        {
+          id: "housekeeping",
+          title: "Housekeeping Request",
+          intro: "Practice asking for room service or housekeeping help in a polite and clear way.",
+          task: "Role-play: guest and housekeeping staff. Focus on requests, time, and polite follow-up.",
+          phrases: ["Could you bring...", "I need extra towels.", "When can you come?", "Thank you for your help."],
+          vocab: ["housekeeping", "towels", "clean sheets", "room service", "trash", "available"],
+          starters: ["Could you please...", "I need...", "When can you come?", "Thank you for..."],
+          steps: [
+            {
+              speaker: "Guest",
+              text: "Good afternoon. I need some help with my room.",
+              choices: [
+                { text: "Could you bring two extra towels, please?", next: 1, correct: true, feedback: "Very polite and clear." },
+                { text: "I am a towel.", next: 99, correct: false, feedback: "Not suitable." },
+                { text: "Where is the airport?", next: 99, correct: false, feedback: "Wrong service setting." }
+              ]
+            },
+            {
+              speaker: "Staff",
+              text: "Certainly. When would you like them?",
+              choices: [
+                { text: "As soon as possible, please.", next: 2, correct: true, feedback: "Natural reply." },
+                { text: "I like blue towels.", next: 99, correct: false, feedback: "Not answering the question." },
+                { text: "No, I cannot.", next: 99, correct: false, feedback: "Too abrupt for practice." }
+              ]
+            },
+            {
+              speaker: "Staff",
+              text: "Of course. We can send them in ten minutes.",
+              choices: [
+                { text: "Thank you for your help.", next: 3, correct: true, feedback: "Excellent closing." },
+                { text: "Please hurry, I am a fish.", next: 99, correct: false, feedback: "Not appropriate." },
+                { text: "I want pizza.", next: 99, correct: false, feedback: "Different request." }
+              ]
+            },
+            {
+              speaker: "Staff",
+              text: "You're welcome. Have a nice day.",
+              choices: [
+                { text: "You too.", next: 4, correct: true, feedback: "Natural and friendly." },
+                { text: "I don't have a day.", next: 99, correct: false, feedback: "Use a simple friendly ending." },
+                { text: "Bring more soup.", next: 99, correct: false, feedback: "Not a closing line." }
+              ]
+            }
+          ]
+        },
+        {
+          id: "tour",
+          title: "Tour Desk Support",
+          intro: "Practice recommending attractions, explaining directions, and helping a guest plan a trip.",
+          task: "Role-play: tour desk staff and visitor. Practice giving simple, helpful directions.",
+          phrases: ["How can I get to...?", "You can take the bus.", "It takes about 15 minutes.", "Turn left at the corner."],
+          vocab: ["tour", "attraction", "direction", "bus stop", "ticket", "map"],
+          starters: ["How can I get to...", "What time does it open?", "You can take...", "It takes about..."],
+          steps: [
+            {
+              speaker: "Visitor",
+              text: "Excuse me. How can I get to the night market?",
+              choices: [
+                { text: "You can take Bus No. 12.", next: 1, correct: true, feedback: "Good. Clear and useful." },
+                { text: "I like markets.", next: 99, correct: false, feedback: "Not enough information." },
+                { text: "The market is expensive.", next: 99, correct: false, feedback: "Does not answer the direction question." }
+              ]
+            },
+            {
+              speaker: "Visitor",
+              text: "How long does it take?",
+              choices: [
+                { text: "It takes about 15 minutes.", next: 2, correct: true, feedback: "Excellent travel time expression." },
+                { text: "I am 15 years old.", next: 99, correct: false, feedback: "Wrong meaning of '15'." },
+                { text: "It tastes good.", next: 99, correct: false, feedback: "Different meaning." }
+              ]
+            },
+            {
+              speaker: "Visitor",
+              text: "Great. Is the bus stop near the hotel?",
+              choices: [
+                { text: "Yes. Turn left at the corner.", next: 3, correct: true, feedback: "Clear direction language." },
+                { text: "No. I am a hotel.", next: 99, correct: false, feedback: "Not useful." },
+                { text: "The corner is tasty.", next: 99, correct: false, feedback: "Doesn't fit." }
+              ]
+            },
+            {
+              speaker: "Visitor",
+              text: "Thank you for your help.",
+              choices: [
+                { text: "You're welcome.", next: 4, correct: true, feedback: "Natural ending." },
+                { text: "I need a pizza.", next: 99, correct: false, feedback: "Different topic." },
+                { text: "Please check in.", next: 99, correct: false, feedback: "Not a closing response." }
+              ]
+            }
+          ]
+        }
+      ];
+
+      const els = {
+        scenarioGrid: document.getElementById("scenarioGrid"),
+        chatLog: document.getElementById("chatLog"),
+        choiceRow: document.getElementById("choiceRow"),
+        statusBox: document.getElementById("statusBox"),
+        progressBar: document.getElementById("progressBar"),
+        scoreText: document.getElementById("scoreText"),
+        correctCount: document.getElementById("correctCount"),
+        attemptCount: document.getElementById("attemptCount"),
+        starCount: document.getElementById("starCount"),
+        sceneCount: document.getElementById("sceneCount"),
+        activeSceneLabel: document.getElementById("activeSceneLabel"),
+        sceneTitle: document.getElementById("sceneTitle"),
+        sceneIntro: document.getElementById("sceneIntro"),
+        taskText: document.getElementById("taskText"),
+        phraseChips: document.getElementById("phraseChips"),
+        vocabChips: document.getElementById("vocabChips"),
+        starterChips: document.getElementById("starterChips"),
+        restartBtn: document.getElementById("restartBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        hintBtn: document.getElementById("hintBtn")
+      };
+
+      let state = {
+        sceneIndex: 0,
+        stepIndex: 0,
+        score: 0,
+        correct: 0,
+        attempts: 0,
+        stars: 0,
+        revealedHint: false,
+        completed: false
+      };
+
+      function renderScenarioCards() {
+        els.scenarioGrid.innerHTML = "";
+        scenes.forEach((scene, idx) => {
+          const btn = document.createElement("button");
+          btn.className = `scenario-btn${idx === state.sceneIndex ? " active" : ""}`;
+          btn.innerHTML = `<span class="title">${scene.title}</span><span class="desc">${scene.intro}</span>`;
+          btn.addEventListener("click", () => loadScene(idx));
+          els.scenarioGrid.appendChild(btn);
+        });
+      }
+
+      function clearChat() {
+        els.chatLog.innerHTML = "";
+        els.choiceRow.innerHTML = "";
+      }
+
+      function addBubble(role, text, cls = "ai") {
+        const div = document.createElement("div");
+        div.className = `bubble ${cls}`;
+        div.innerHTML = `<span class="role">${role}</span>${escapeHtml(text)}`;
+        els.chatLog.appendChild(div);
+        els.chatLog.scrollTop = els.chatLog.scrollHeight;
+      }
+
+      function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[ch]));
+      }
+
+      function renderSidebar(scene) {
+        els.phraseChips.innerHTML = scene.phrases.map(p => `<span class="chip">${escapeHtml(p)}</span>`).join("");
+        els.vocabChips.innerHTML = scene.vocab.map(v => `<span class="chip">${escapeHtml(v)}</span>`).join("");
+        els.starterChips.innerHTML = scene.starters.map(s => `<span class="chip">${escapeHtml(s)}</span>`).join("");
+      }
+
+      function updateMetrics() {
+        els.scoreText.textContent = state.score;
+        els.correctCount.textContent = state.correct;
+        els.attemptCount.textContent = state.attempts;
+        els.starCount.textContent = state.stars;
+        els.sceneCount.textContent = `${state.sceneIndex + 1}/${scenes.length}`;
+        els.progressBar.style.width = `${Math.min(100, ((state.stepIndex) / currentScene().steps.length) * 100)}%`;
+      }
+
+      function currentScene() {
+        return scenes[state.sceneIndex];
+      }
+
+      function loadScene(index) {
+        state.sceneIndex = index;
+        state.stepIndex = 0;
+        state.revealedHint = false;
+        state.completed = false;
+        const scene = currentScene();
+        els.activeSceneLabel.textContent = scene.title;
+        els.sceneTitle.textContent = scene.title;
+        els.sceneIntro.textContent = scene.intro;
+        els.taskText.textContent = scene.task;
+        clearChat();
+        renderScenarioCards();
+        renderSidebar(scene);
+        addBubble("System", `Scene loaded: ${scene.title}. Read the prompt and choose the best reply.`, "system");
+        showStep();
+        updateMetrics();
+        els.statusBox.textContent = "Choose a reply to continue the dialogue.";
+      }
+
+      function showHint() {
+        const step = currentScene().steps[state.stepIndex];
+        const correctChoice = step.choices.find(choice => choice.correct);
+        if (!correctChoice) return;
+        state.revealedHint = true;
+        els.statusBox.textContent = `Hint: the best answer usually matches the speaker's question and keeps the tone polite. Try: "${correctChoice.text}"`;
+      }
+
+      function showStep() {
+        const scene = currentScene();
+        const step = scene.steps[state.stepIndex];
+        if (!step) {
+          finishScene();
+          return;
+        }
+        addBubble(step.speaker, step.text, step.speaker === "Staff" || step.speaker === "Waiter" ? "ai" : "ai");
+        els.choiceRow.innerHTML = "";
+        step.choices.forEach((choice) => {
+          const button = document.createElement("button");
+          button.className = "choice";
+          button.textContent = choice.text;
+          button.addEventListener("click", () => chooseAnswer(choice, button));
+          els.choiceRow.appendChild(button);
+        });
+        updateMetrics();
+      }
+
+      function chooseAnswer(choice, button) {
+        if (state.completed) return;
+        state.attempts += 1;
+        const buttons = [...els.choiceRow.querySelectorAll(".choice")];
+        buttons.forEach(btn => btn.disabled = true);
+        const isCorrect = Boolean(choice.correct);
+        button.classList.add(isCorrect ? "correct" : "wrong");
+        addBubble("You", choice.text, "user");
+        if (isCorrect) {
+          state.correct += 1;
+          state.score += state.revealedHint ? 8 : 10;
+          state.stars += 1;
+          els.statusBox.textContent = choice.feedback || "Good choice.";
+          addBubble("Coach", choice.feedback || "Good choice.", "system");
+          state.stepIndex += 1;
+          setTimeout(() => {
+            showStep();
+            updateMetrics();
+          }, 250);
+        } else {
+          state.score = Math.max(0, state.score - 2);
+          els.statusBox.textContent = choice.feedback || "Try a more polite or more relevant reply.";
+          addBubble("Coach", choice.feedback || "Try again.", "system");
+          const retry = document.createElement("button");
+          retry.className = "choice";
+          retry.textContent = "Try again";
+          retry.addEventListener("click", () => {
+            els.statusBox.textContent = "Choose a reply to continue the dialogue.";
+            showStep();
+          });
+          els.choiceRow.innerHTML = "";
+          els.choiceRow.appendChild(retry);
+        }
+        updateMetrics();
+      }
+
+      function finishScene() {
+        state.completed = true;
+        els.choiceRow.innerHTML = "";
+        addBubble("System", `Scene complete: ${currentScene().title}. You can switch to another scene or restart this one.`, "system");
+        els.statusBox.textContent = `Completed ${currentScene().title}. Try another scene or repeat to build fluency.`;
+        updateMetrics();
+      }
+
+      function nextScene() {
+        const next = (state.sceneIndex + 1) % scenes.length;
+        loadScene(next);
+      }
+
+      function restartScene() {
+        loadScene(state.sceneIndex);
+      }
+
+      els.restartBtn.addEventListener("click", restartScene);
+      els.nextBtn.addEventListener("click", nextScene);
+      els.hintBtn.addEventListener("click", showHint);
+
+      renderScenarioCards();
+      loadScene(0);
+    })();
+  </script>
+</body>
+</html>
